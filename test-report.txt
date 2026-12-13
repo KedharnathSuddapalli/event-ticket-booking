@@ -1,0 +1,38 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0 -- /usr/bin/python3
+cachedir: .pytest_cache
+rootdir: /home/hatch/workspace/event-ticket-booking/backend
+plugins: anyio-4.16.0
+collecting ... collected 23 items
+
+tests/test_auth.py::test_register_creates_user_and_returns_token PASSED  [  4%]
+tests/test_auth.py::test_register_duplicate_email_rejected PASSED        [  8%]
+tests/test_auth.py::test_login_with_correct_password PASSED              [ 13%]
+tests/test_auth.py::test_login_with_wrong_password_rejected PASSED       [ 17%]
+tests/test_auth.py::test_protected_endpoint_requires_token PASSED        [ 21%]
+tests/test_auth.py::test_protected_endpoint_rejects_bad_token PASSED     [ 26%]
+tests/test_bookings.py::test_booking_decreases_seats_and_records_total_price PASSED [ 30%]
+tests/test_bookings.py::test_booking_more_tickets_than_seats_rejected_and_seats_unchanged PASSED [ 34%]
+tests/test_bookings.py::test_booking_invalid_ticket_counts_rejected PASSED [ 39%]
+tests/test_bookings.py::test_cannot_book_past_event PASSED               [ 43%]
+tests/test_bookings.py::test_admin_add_seats_and_non_admin_cannot PASSED [ 47%]
+tests/test_bookings.py::test_my_bookings_lists_only_own_bookings PASSED  [ 52%]
+tests/test_bookings.py::test_cancel_returns_seats_and_cannot_cancel_twice PASSED [ 56%]
+tests/test_bookings.py::test_only_owner_can_cancel PASSED                [ 60%]
+tests/test_bookings.py::test_cannot_cancel_after_event_starts PASSED     [ 65%]
+tests/test_events.py::test_admin_can_create_event PASSED                 [ 69%]
+tests/test_events.py::test_non_admin_cannot_create_event PASSED          [ 73%]
+tests/test_events.py::test_duplicate_event_code_rejected PASSED          [ 78%]
+tests/test_events.py::test_list_shows_only_upcoming_events PASSED        [ 82%]
+tests/test_events.py::test_search_by_name_venue_category_and_price PASSED [ 86%]
+tests/test_events.py::test_admin_can_update_and_delete_event PASSED      [ 91%]
+tests/test_events.py::test_update_to_duplicate_code_rejected PASSED      [ 95%]
+tests/test_events.py::test_non_admin_cannot_update_or_delete PASSED      [100%]
+
+=============================== warnings summary ===============================
+../../../../../usr/local/lib/python3.12/dist-packages/fastapi/testclient.py:1
+  /usr/local/lib/python3.12/dist-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 23 passed, 1 warning in 3.11s =========================
