@@ -91,13 +91,17 @@ test-report.txt
 ```
 
 ## My AI Usage
-**Which AI tools I used:** Muse (Meta's personal AI assistant, in the Muse app) as an AI pair-programming partner throughout this kata. No other AI tool was used. Every commit that involved AI assistance carries the trailer `Co-authored-by: Muse <AI@users.noreply.github.com>`, and the complete chat history for this assessment is in the `prompts/` folder.
+## Which AI tool I used
+ Muse (Meta's personal AI assistant) as an AI pair-programming partner for this kata. Every commit that involved AI assistance carries the trailer Co-authored-by: Muse <AI@users.noreply.github.com>, and the AI chat history for this assessment is in the prompts/ folder.
 
-**How I used it:**
-- I shared the assessment brief with Muse and asked it to build the project the same way we had done a previous assignment: end to end, matching every requirement, then evaluate before submitting.
-- We chose the stack together: Python/FastAPI for the backend (my strongest language) with SQLite as the file database, and React + Tailwind for the frontend as the brief required.
-- I asked Muse to follow the brief's TDD requirement literally: write the failing tests first, commit them (red), then implement until they pass (green), one feature cycle at a time — auth, then events, then bookings. That is the pattern visible in the git history.
-- Muse generated the initial boilerplate and much of the code (API routes, JWT/password handling on the Python standard library, the React components, Tailwind styling). I reviewed the structure and the business-rule decisions — for example strict-integer ticket validation so `2.5` tickets is rejected instead of coerced, making the seat decrement and booking insert a single database transaction so a failed booking can never eat seats, and seeding demo accounts only into the real database so tests stay clean.
-- Verification was not taken on trust: the full test suite was run after every cycle (23 tests passing), the frontend production build was run, and the app was started end to end to capture the screenshots above.
+## How I used it: 
+I used Muse for assistance with planning the project structure, generating boilerplate and implementation code, drafting test cases, and debugging. I shared the assessment brief, and we decided the stack together — Python/FastAPI with SQLite for the backend (my strongest language) and React + Tailwind for the frontend as the brief required.
 
-**Reflection:** AI changed my workflow most in speed of scaffolding and in discipline. Writing tests first is easy to skip when building alone under time pressure; having an AI partner generate the red tests first, and only then the implementation, kept the TDD cycle honest and gave me a test for every business rule in the brief — including edge cases I might have missed, like cancelling twice or updating an event to a duplicate code. The risk I noticed is accepting generated code I cannot explain, so for each part I made sure I understood *why* it was built that way (transactions for seat safety, strict types for ticket counts, owner checks on cancel) and I am prepared to walk through any of it. Used this way — AI for generation and speed, me for decisions, review and verification — it felt like pair programming with a very fast partner rather than outsourcing the assignment.
+## My contribution: 
+I understood and broke down the requirements from the brief, reviewed the generated code instead of accepting it blindly, and made the implementation decisions — for example, strict-integer validation so a booking of 2.5 tickets is rejected rather than rounded, running the seat decrement and booking record in a single database transaction so a failed booking can never eat seats, and seeding demo accounts only into the real database so tests stay clean. I ran the full test suite myself, started the backend and frontend on my machine, tested the flows manually (login, booking, cancellation, admin event management), and captured the screenshots in this README.
+
+## TDD involvement:
+ I followed the Red-Green-Refactor process for each feature — auth, events, then bookings. For every cycle, failing tests were written and committed first (red), then the implementation was added until the tests passed (green). This pattern is visible in the git history. Writing tests first forced me to think through each business rule in the brief — unique event code, ticket-count limits, owner-only cancellation, no cancelling twice — before writing the code for it.
+
+## Reflection: 
+AI mainly helped me with speed of scaffolding and with discipline. Having a partner generate the red tests first kept the TDD cycle honest and surfaced edge cases I might have missed alone. The risk I noticed is accepting generated code I cannot explain, so for each part I made sure I understood why it was built that way, and I am prepared to walk through any of it in the interview discussion.
