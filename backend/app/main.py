@@ -19,6 +19,15 @@ class LoginRequest(BaseModel):
     email: str
     password: str
 
+class EventRequest(BaseModel):
+    event_code: str = Field(min_length=1)
+    name: str = Field(min_length=1)
+    venue: str = Field(min_length=1)
+    category: str = Field(min_length=1)
+    date_time: str
+    price: float = Field(ge=0)
+    seats_available: int = Field(ge=0)
+
 def public_user(row):
     return {"id": row["id"], "name": row["name"], "email": row["email"], "role": row["role"]}
 
@@ -76,9 +85,86 @@ def create_app(db_path=None):
             raise HTTPException(401, "Invalid email or password")
         return {"user": public_user(row), "token": create_token(public_user(row))}
 
+    # ---------------- Events ----------------
+    from datetime import datetime, timezone
+
+    def parse_dt(value):
+        try:
+            dt = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+        except Exception:
+            raise HTTPException(422, "date_time must be an ISO 8601 date-time")
+        return dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
+
+    def event_dict(row):
+        return {"id": row["id"], "event_code": row["event_code"], "name": row["name"],
+                "venue": row["venue"], "category": row["category"], "date_time": row["date_time"],
+                "price": row["price"], "seats_available": row["seats_available"]}
+
+    def get_event_or_404(event_id):
+        row = conn.execute("SELECT * FROM events WHERE id = ?", (event_id,)).fetchone()
+        if row is None:
+            raise HTTPException(404, "Event not found")
+        return row
+
+    app.state.get_event_or_404 = get_event_or_404
+    app.state.event_dict = event_dict
+    app.state.parse_dt = parse_dt
+
+    @app.post("/api/events", status_code=201)
+    def create_event(body: EventRequest, user=Depends(admin_user)):
+        parse_dt(body.date_time)
+        try:
+            cur = conn.execute(
+                "INSERT INTO events (event_code, name, venue, category, date_time, price, seats_available) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                (body.event_code, body.name, body.venue, body.category, body.date_time, body.price, body.seats_available))
+            conn.commit()
+        except sqlite3.IntegrityError:
+            raise HTTPException(409, f"Event code '{body.event_code}' already exists")
+        return event_dict(get_event_or_404(cur.lastrowid))
+
     @app.get("/api/events")
     def list_events(user=Depends(current_user)):
-        return []  # expanded in the events TDD cycle
+        now = datetime.now(timezone.utc)
+        rows = conn.execute("SELECT * FROM events ORDER BY date_time ASC").fetchall()
+        return [event_dict(r) for r in rows if parse_dt(r["date_time"]) > now]
+
+    @app.get("/api/events/search")
+    def search_events(name: str = None, venue: str = None, category: str = None,
+                      date_from: str = None, date_to: str = None,
+                      min_price: float = None, max_price: float = None,
+                      user=Depends(current_user)):
+        rows = conn.execute("SELECT * FROM events ORDER BY date_time ASC").fetchall()
+        out = []
+        for r in rows:
+            if name and name.lower() not in r["name"].lower(): continue
+            if venue and venue.lower() not in r["venue"].lower(): continue
+            if category and category.lower() != r["category"].lower(): continue
+            if date_from and parse_dt(r["date_time"]) < parse_dt(date_from): continue
+            if date_to and parse_dt(r["date_time"]) > parse_dt(date_to): continue
+            if min_price is not None and r["price"] < min_price: continue
+            if max_price is not None and r["price"] > max_price: continue
+            out.append(event_dict(r))
+        return out
+
+    @app.put("/api/events/{event_id}")
+    def update_event(event_id: int, body: EventRequest, user=Depends(admin_user)):
+        get_event_or_404(event_id)
+        parse_dt(body.date_time)
+        try:
+            conn.execute(
+                "UPDATE events SET event_code=?, name=?, venue=?, category=?, date_time=?, price=?, seats_available=? WHERE id=?",
+                (body.event_code, body.name, body.venue, body.category, body.date_time, body.price, body.seats_available, event_id))
+            conn.commit()
+        except sqlite3.IntegrityError:
+            raise HTTPException(409, f"Event code '{body.event_code}' already exists")
+        return event_dict(get_event_or_404(event_id))
+
+    @app.delete("/api/events/{event_id}")
+    def delete_event(event_id: int, user=Depends(admin_user)):
+        get_event_or_404(event_id)
+        conn.execute("DELETE FROM events WHERE id = ?", (event_id,))
+        conn.commit()
+        return {"deleted": True, "id": event_id}
 
     return app
 
